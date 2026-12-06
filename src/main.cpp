@@ -41,9 +41,12 @@ class $modify(WTDFPlayerObject, PlayerObject) {
   };
 
   static void onModify(auto& self) {
-    Result res = self.setHookPriorityAfter("PlayerObject::update", "syzzi.click_between_frames");
-    if (!res && res != Err("Mod not found"))
-      log::error("Failed to set hook priority of PlayerObject::update.");
+    auto res = self.setHookPriorityAfter("PlayerObject::update", "syzzi.click_between_frames");
+    if (res.isErr()) {
+      auto err = res.unwrapErr();
+      if (err.value() != err.ModNotFound)
+        log::error("Failed to set hook priority of PlayerObject::update.");
+    }
   }
 
   void resetObject() {
